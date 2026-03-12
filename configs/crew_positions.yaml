@@ -1,0 +1,35 @@
+# Crew Position Configuration
+
+# Define crew positions in the 1600x1600 grid (8km x 8km domain)
+# Coordinates are in (row, col) format
+
+positions:
+  - id: 0
+    name: "Crew Alpha"
+    row: 400
+    col: 400
+    description: "Northwest sector"
+
+  - id: 1
+    name: "Crew Bravo"
+    row: 800
+    col: 800
+    description: "Center position"
+
+  - id: 2
+    name: "Crew Charlie"
+    row: 1200
+    col: 1200
+    description: "Southeast sector"
+
+# Safety parameters
+safety:
+  minimum_safe_distance: 200  # meters
+  evacuation_time: 10  # minutes
+  communication_radius: 1000  # meters
+
+# Crew capabilities
+crew_capabilities:
+  movement_speed: 1.5  # m/s (average walking speed on terrain)
+  max_work_hours: 12
+  required_rest_hours: 8

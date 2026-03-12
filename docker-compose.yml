@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  wildfire-dss:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wildfire_dss
+    ports:
+      - "8501:8501"  # Streamlit
+      - "6006:6006"  # TensorBoard
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./results:/app/results
+      - ./configs:/app/configs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TF_CPP_MIN_LOG_LEVEL=2
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: streamlit run app/streamlit_app.py --server.port=8501 --server.address=0.0.0.0
+
+  tensorboard:
+    image: tensorflow/tensorflow:2.13.0
+    container_name: wildfire_tensorboard
+    ports:
+      - "6007:6006"
+    volumes:
+      - ./models:/logs
+    command: tensorboard --logdir=/logs --host=0.0.0.0 --port=6006
+
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wildfire_jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./:/app
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root

@@ -1,0 +1,107 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data files
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model files
+models/trained/*.h5
+models/trained/*.hdf5
+models/checkpoints/*.h5
+models/checkpoints/*.hdf5
+!models/trained/.gitkeep
+!models/checkpoints/.gitkeep
+
+# Results
+results/figures/*.png
+results/figures/*.jpg
+results/figures/*.pdf
+results/metrics/*.json
+results/metrics/*.csv
+results/predictions/*.npy
+results/predictions/*.npz
+!results/figures/.gitkeep
+!results/metrics/.gitkeep
+!results/predictions/.gitkeep
+
+# Logs
+*.log
+logs/
+*.csv
+
+# TensorBoard
+events.out.tfevents.*
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Environment
+.env
+.env.local
+
+# Documentation
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# Large files
+*.tif
+*.tiff
+*.lcp
+*.shp
+*.shx
+*.dbf
+*.prj
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
