@@ -5,26 +5,14 @@ __pycache__/
 *.so
 .Python
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
 *.egg
 
 # Virtual environments
 venv/
 env/
-ENV/
-.venv
+.venv/
 
 # IDE
 .vscode/
@@ -32,62 +20,26 @@ ENV/
 *.swp
 *.swo
 *~
-.DS_Store
 
-# Jupyter
+# Jupyter checkpoints
 .ipynb_checkpoints/
-*.ipynb_checkpoints
 
-# Data files
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# Data files (too large for git)
+data/
+*.npy
+*.npz
 
-# Model files
-models/trained/*.h5
-models/trained/*.hdf5
-models/checkpoints/*.h5
-models/checkpoints/*.hdf5
-!models/trained/.gitkeep
-!models/checkpoints/.gitkeep
-
-# Results
-results/figures/*.png
-results/figures/*.jpg
-results/figures/*.pdf
-results/metrics/*.json
-results/metrics/*.csv
-results/predictions/*.npy
-results/predictions/*.npz
-!results/figures/.gitkeep
-!results/metrics/.gitkeep
-!results/predictions/.gitkeep
+# Model weights
+*.h5
+*.hdf5
+outputs/
+/models/
 
 # Logs
 *.log
-logs/
-*.csv
-
-# TensorBoard
 events.out.tfevents.*
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Environment
-.env
-.env.local
-
-# Documentation
-docs/_build/
-docs/_static/
-docs/_templates/
-
-# Large files
+# Geospatial files (too large)
 *.tif
 *.tiff
 *.lcp
@@ -96,12 +48,30 @@ docs/_templates/
 *.dbf
 *.prj
 
-# Temporary files
-*.tmp
-*.temp
-*.bak
-*.swp
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
 
-# OS
+# Environment
+.env
+.env.local
+
+# Temp / OS
+*.tmp
+*.bak
 Thumbs.db
 .DS_Store
+nul
+gen_stdout.txt
+gen_stderr.txt
+*.bat
+results/test_output.pdf
+
+# Documentation build
+docs/_build/
+
+# Scripts not needed for submission
+scripts/test_*.py
+scripts/split_chunks.py
+THESIS_FIGURES_GUIDE.md

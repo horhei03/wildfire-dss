@@ -10,11 +10,11 @@ import json
 
 st.set_page_config(
     page_title="Model Comparison - Wildfire DSS",
-    page_icon="📊",
+    page_icon="C",
     layout="wide"
 )
 
-st.title("📊 Model Comparison")
+st.title("Model Comparison")
 st.markdown("Compare performance of different trained models")
 st.markdown("---")
 

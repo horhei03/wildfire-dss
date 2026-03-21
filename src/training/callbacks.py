@@ -36,7 +36,7 @@ def get_callbacks(
     callbacks = []
 
     # Model checkpointing
-    checkpoint_path = str(Path(checkpoint_dir) / 'best_model.h5')
+    checkpoint_path = str(Path(checkpoint_dir) / 'best_model.weights.h5')
     checkpoint_cb = keras.callbacks.ModelCheckpoint(
         filepath=checkpoint_path,
         monitor=monitor,

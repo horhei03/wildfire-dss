@@ -4,7 +4,7 @@ model_name: "ConvLSTM_WildfireDSS"
 model_type: "ConvLSTM"
 
 # Input shape: (timesteps, height, width, channels)
-input_shape: [10, 1600, 1600, 2]  # 10 timesteps, 8km x 8km, 2 channels (flame + spread)
+input_shape: [10, 320, 320, 2]  # 10 timesteps, 320x320 downsampled, 2 channels (flame + spread)
 
 # ConvLSTM layers
 convlstm_layers:
@@ -21,7 +21,7 @@ convlstm_layers:
     activation: "relu"
     return_sequences: false
 
-convlstm_filters: [64, 32, 16]
+convlstm_filters: [32, 16, 8]  # Reduced for memory-constrained systems
 kernel_size: [3, 3]
 
 # Pooling
@@ -35,7 +35,7 @@ dropout_rate: 0.3
 batch_normalization: true
 
 # Output
-num_crews: 3  # Number of crew positions (will be set dynamically)
+num_crews: 6  # Number of crew positions (set dynamically from data)
 output_activation: "sigmoid"
 
 # Loss and metrics

@@ -63,6 +63,12 @@ class ConvLSTMModel:
 
         x = inputs
 
+        # Spatial downsampling to reduce memory (320×320 → 64×64)
+        x = layers.TimeDistributed(
+            layers.AveragePooling2D(pool_size=(5, 5)),
+            name='spatial_downsample'
+        )(x)
+
         # ConvLSTM layers with decreasing filters
         for i, filters in enumerate(self.convlstm_filters):
             return_sequences = i < len(self.convlstm_filters) - 1

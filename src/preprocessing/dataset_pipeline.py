@@ -191,10 +191,18 @@ class DatasetPipeline:
 
         logger.info(f"  Generated time series: {flame_series.shape[0]} timesteps")
 
+        # Scale crew positions to match downsampled grid
+        downsample_factor = 5
+        scaled_positions = [
+            (row // downsample_factor, col // downsample_factor)
+            for row, col in crew_positions
+        ]
+        logger.info(f"  Scaled crew positions: {crew_positions} -> {scaled_positions}")
+
         # Generate labels
         labels = self.label_gen.generate_danger_labels(
             flame_series,
-            crew_positions,
+            scaled_positions,
             prediction_horizon=prediction_horizon
         )
 
@@ -203,7 +211,7 @@ class DatasetPipeline:
             flame_series,
             spread_series,
             labels,
-            crew_positions
+            scaled_positions
         )
 
         return X, y
@@ -274,10 +282,8 @@ class DatasetPipeline:
 
         logger.info(f"Successfully processed {len(chunk_files)} simulations with {total_samples} total samples")
 
-        # Load chunks in batches and combine
-        logger.info("Loading and combining chunks...")
-
-        # Determine split indices
+        # Determine split sizes and create shuffled indices
+        logger.info("Determining train/val/test splits...")
         n_train = int(total_samples * train_split)
         n_val = int(total_samples * val_split)
 
@@ -287,61 +293,70 @@ class DatasetPipeline:
         val_idx = set(all_indices[n_train:n_train+n_val].tolist())
         test_idx = set(all_indices[n_train+n_val:].tolist())
 
-        # Initialize lists for each split
-        train_X, train_y = [], []
-        val_X, val_y = [], []
-        test_X, test_y = [], []
+        logger.info(f"Split sizes: train={len(train_idx)}, val={len(val_idx)}, test={len(test_idx)}")
 
-        # Load each chunk and assign samples to splits
-        global_idx = 0
-        for chunk_path in chunk_files:
-            data = np.load(chunk_path)
-            X_chunk = data['X']
-            y_chunk = data['y']
+        # Determine array shapes by reading first chunk
+        logger.info("Determining array shapes...")
+        first_chunk = np.load(chunk_files[0])
+        sample_shape = first_chunk['X'].shape[1:]  # (timesteps, H, W, channels)
+        label_shape = first_chunk['y'].shape[1:]    # (num_crews,)
+        del first_chunk
 
-            # Assign each sample to appropriate split
-            for i in range(X_chunk.shape[0]):
-                if global_idx in train_idx:
-                    train_X.append(X_chunk[i])
-                    train_y.append(y_chunk[i])
-                elif global_idx in val_idx:
-                    val_X.append(X_chunk[i])
-                    val_y.append(y_chunk[i])
-                else:  # test_idx
-                    test_X.append(X_chunk[i])
-                    test_y.append(y_chunk[i])
-                global_idx += 1
+        logger.info(f"Sample shape: {sample_shape}, Label shape: {label_shape}")
 
-            del X_chunk, y_chunk, data
-
-        # Convert lists to arrays and save
-        logger.info("Saving final datasets...")
-
-        splits = {
-            'train': (np.array(train_X), np.array(train_y)),
-            'val': (np.array(val_X), np.array(val_y)),
-            'test': (np.array(test_X), np.array(test_y))
-        }
-
+        # Process each split separately to minimize memory usage
         saved_paths = {}
-        for split_name, (X, y) in splits.items():
+
+        for split_name, split_indices in [('train', train_idx), ('val', val_idx), ('test', test_idx)]:
+            n_split = len(split_indices)
+            logger.info(f"Processing {split_name} split ({n_split} samples)...")
+
             X_path = output_path / f"X_{split_name}.npy"
             y_path = output_path / f"y_{split_name}.npy"
 
-            np.save(X_path, X)
-            np.save(y_path, y)
+            X_full_shape = (n_split,) + sample_shape
+            y_full_shape = (n_split,) + label_shape
+
+            # Write .npy headers (data will be streamed after)
+            for path, shape in [(X_path, X_full_shape), (y_path, y_full_shape)]:
+                with open(path, 'wb') as f:
+                    np.lib.format.write_array_header_2_0(f, {
+                        'descr': np.lib.format.dtype_to_descr(np.dtype(np.float32)),
+                        'fortran_order': False,
+                        'shape': shape,
+                    })
+
+            # Stream data to files chunk by chunk (no large RAM allocation)
+            split_pos = 0
+            global_idx = 0
+            with open(X_path, 'ab') as fx, open(y_path, 'ab') as fy:
+                for chunk_path in chunk_files:
+                    data = np.load(chunk_path)
+                    X_chunk = data['X']
+                    y_chunk = data['y']
+
+                    for i in range(X_chunk.shape[0]):
+                        if global_idx in split_indices:
+                            fx.write(np.ascontiguousarray(X_chunk[i], dtype=np.float32).tobytes())
+                            fy.write(np.ascontiguousarray(y_chunk[i], dtype=np.float32).tobytes())
+                            split_pos += 1
+                        global_idx += 1
+
+                    del X_chunk, y_chunk, data
 
             saved_paths[split_name] = {
                 'X': str(X_path),
                 'y': str(y_path)
             }
 
-            logger.info(f"Saved {split_name}: X={X.shape}, y={y.shape}")
+            logger.info(f"  Saved {split_name}: X={X_full_shape}, y={y_full_shape}")
 
         # Clean up temporary files
         logger.info("Cleaning up temporary files...")
-        for chunk_path in chunk_files:
-            chunk_path.unlink()
-        temp_dir.rmdir()
+        import shutil
+        try:
+            shutil.rmtree(temp_dir)
+        except Exception as e:
+            logger.warning(f"Could not remove temp dir {temp_dir}: {e}")
 
         return saved_paths
