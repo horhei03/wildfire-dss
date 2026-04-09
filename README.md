@@ -17,8 +17,8 @@ This project implements a decision support system that predicts wildfire danger 
 ## Installation
 
 ```bash
-conda env create -f environment.yml
-conda activate wildfire_dss
+python -m venv .venv
+.venv\Scripts\activate   # Windows
 pip install -r requirements.txt
 ```
 
@@ -69,10 +69,11 @@ wildfire_dss/
 │   ├── evaluation/        # Metrics (precision, recall, F1, AUC, safety metrics)
 │   └── inference/         # Prediction engine with severity classification
 ├── app/                   # Streamlit dashboard
-├── notebooks/             # Data exploration (01_explore_farsite_outputs.ipynb)
 ├── configs/               # YAML configurations (model, training, data, crew positions)
 ├── scripts/               # Dataset generation, training, evaluation, HP tuning
-└── results/               # Test metrics and figures
+├── figures/               # Thesis figures and tables
+├── tests/                 # Unit tests
+└── results/               # Test metrics
 ```
 
 ## Dataset

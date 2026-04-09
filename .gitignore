@@ -29,7 +29,7 @@ data/
 *.npy
 *.npz
 
-# Model weights
+# Model weights and outputs
 *.h5
 *.hdf5
 outputs/
@@ -66,12 +66,27 @@ nul
 gen_stdout.txt
 gen_stderr.txt
 *.bat
+
+# Not needed for submission
+docs/
+notebooks/
+Dockerfile
+docker-compose.yml
+environment.yml
+activate_env.sh
+Untitled.ipynb
+AUDIT_USAGE.md
+FARSITE_PARSER_USAGE.md
+PROJECT_STRUCTURE.txt
+THESIS_FIGURES_GUIDE.md
+audit.log
 results/test_output.pdf
-
-# Documentation build
-docs/_build/
-
-# Scripts not needed for submission
+results/Wildfire_DSS_Thesis_Summary.pdf
+results/figures/
 scripts/test_*.py
 scripts/split_chunks.py
-THESIS_FIGURES_GUIDE.md
+scripts/verify_and_train.py
+scripts/generate_thesis_summary.py
+src/preprocessing/audit_simulations.py
+data/raw/audit_summary.json
+data/raw/simulation_audit.csv
